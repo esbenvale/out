@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#080b0d">
+  <title>OUTBREAK — Chapter 01</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loading">
+    <div class="loader"></div>
+    <p>INITIALISING CONTAINMENT SYSTEM</p>
+  </div>
+
+  <main id="menu">
+    <div class="menu-noise"></div>
+    <header>
+      <span>VALE INTERACTIVE</span>
+      <span>EMERGENCY BROADCAST · 07:42 AM</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">A SURVIVAL HORROR EXPERIENCE</p>
+      <h1>OUTBREAK</h1>
+      <p class="subtitle">CHAPTER 01 — WAKE UP</p>
+      <p class="description">
+        The hospital has been evacuated.<br>
+        Something was left behind.
+      </p>
+      <button id="start">ENTER WARD <span>→</span></button>
+      <p class="small">HEADPHONES RECOMMENDED</p>
+    </section>
+    <footer>PROPERTY OF VALE CORPS · ALL SYSTEMS UNSTABLE</footer>
+  </main>
+
+  <div id="game" class="hidden">
+    <div id="hud">
+      <div class="hud-top">
+        <span>OUTBREAK // WARD 07</span>
+        <span id="objective">OBJECTIVE: FIND AN EXIT</span>
+      </div>
+      <div id="message">You are awake.</div>
+      <div id="crosshair">+</div>
+      <div id="interact" class="hidden">TAP TO INTERACT</div>
+      <div id="mobile-controls">
+        <div id="stick"><div id="stick-knob"></div></div>
+        <div id="look-hint">DRAG TO LOOK</div>
+        <button id="flashlight">LIGHT</button>
+      </div>
+    </div>
+    <div id="error" class="hidden"></div>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
