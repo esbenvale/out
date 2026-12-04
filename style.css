@@ -1,14 +1,220 @@
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#090d0e;color:white;font-family:Arial}
-canvas{display:block}
-#loading{position:absolute;inset:0;background:#090d0e;display:grid;place-content:center;text-align:center;z-index:10;font-size:25px;letter-spacing:5px}
-#loading small{font-size:10px;color:#9ba9aa;margin-top:15px}
-#hud{position:absolute;inset:0;pointer-events:none}
-#objective,#health{position:absolute;top:20px;font-size:12px;letter-spacing:2px;text-shadow:0 2px 5px black}
-#objective{left:15px}
-#health{right:15px}
-#mission{position:absolute;top:55px;left:15px;font-size:11px;color:#c5d0ce}
-#joystick{position:absolute;bottom:30px;left:25px;width:125px;height:125px;border:2px solid #ffffff66;border-radius:50%;background:#15202099;pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:#dce5e4;transform:translate(-50%,-50%)}
-#interact{position:absolute;right:25px;bottom:55px;width:100px;height:55px;background:#172222dd;border:1px solid #aaa;color:white;letter-spacing:2px;pointer-events:auto}
-#error{position:absolute;bottom:10px;left:10px;color:#ff8c8c;font-size:11px;max-width:90%}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #080b0d;
+  color: white;
+  font-family: Arial, sans-serif;
+  touch-action: none;
+}
+
+#game, canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#game {
+  z-index: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#loading, .screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #080b0d;
+  text-align: center;
+  padding: 24px;
+}
+
+.loading-title {
+  font-size: clamp(30px, 8vw, 60px);
+  font-weight: 900;
+  letter-spacing: 5px;
+  margin-bottom: 18px;
+}
+
+#loading-message, .eyebrow {
+  color: #9ba8a8;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.loading-bar {
+  width: min(260px, 75vw);
+  height: 3px;
+  background: #263032;
+  margin: 22px auto;
+}
+
+#loading-progress {
+  width: 0;
+  height: 100%;
+  background: #d7e2df;
+  transition: width .3s;
+}
+
+.intro-content {
+  max-width: 600px;
+}
+
+.intro-content h1 {
+  font-size: clamp(32px, 9vw, 72px);
+  letter-spacing: 3px;
+  margin: 20px 0;
+}
+
+.intro-content p {
+  color: #c5cecb;
+  line-height: 1.6;
+  font-size: 17px;
+  min-height: 50px;
+}
+
+button {
+  border: 1px solid #9ba8a8;
+  background: rgba(15, 23, 24, .85);
+  color: white;
+  padding: 15px 24px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+button:active {
+  background: #52615e;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.top-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 18px;
+  background: linear-gradient(#000a, transparent);
+}
+
+#objective {
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.health {
+  width: 115px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c5cecb;
+}
+
+.health-track {
+  margin-top: 7px;
+  height: 5px;
+  background: #3c4545;
+}
+
+#health-fill {
+  height: 100%;
+  width: 100%;
+  background: #b9d0bd;
+  transition: width .2s;
+}
+
+#message {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 5px black;
+}
+
+#mobile-controls {
+  position: absolute;
+  bottom: 25px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+
+#joystick {
+  width: 116px;
+  height: 116px;
+  border: 2px solid #ffffff55;
+  border-radius: 50%;
+  background: #10191a88;
+  position: relative;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#stick {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  left: 33px;
+  top: 33px;
+  border-radius: 50%;
+  background: #dce5e0aa;
+  border: 2px solid #fff8;
+}
+
+.right-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+
+.right-controls button {
+  min-width: 105px;
+  border-radius: 5px;
+  background: #10191acb;
+  font-size: 11px;
+}
+
+#run-button {
+  min-width: 75px;
+  padding: 12px;
+}
+
+#interact-button {
+  min-width: 125px;
+  border-color: #dce5e0;
+}
+
+@media (min-width: 850px) {
+  #mobile-controls {
+    opacity: .45;
+  }
+}
