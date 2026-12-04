@@ -1,31 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>THE LAST HUMAN</title>
-<link rel="stylesheet" href="./style.css">
-</head>
-<body>
-<div id="loading">THE LAST HUMAN<br><small>LOADING ASSETS...</small></div>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 
-<div id="hud">
-  <div id="objective">MISSION: FIND THE SURVIVOR</div>
-  <div id="health">HEALTH 100%</div>
-  <div id="mission">Find the survivor in the ruined city.</div>
-  <div id="joystick"><div id="stick"></div></div>
-  <button id="interact">INTERACT</button>
-  <div id="error"></div>
-</div>
+  <title>THE LAST HUMAN</title>
+  <link rel="stylesheet" href="./style.css">
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
   }
-}
-</script>
-<script type="module" src="./src/game.js"></script>
+  </script>
+</head>
+
+<body>
+  <div id="game"></div>
+
+  <div id="loading">
+    <div class="loading-title">THE LAST HUMAN</div>
+    <div id="loading-message">LOADING ENVIRONMENT...</div>
+    <div class="loading-bar"><div id="loading-progress"></div></div>
+  </div>
+
+  <div id="intro" class="screen hidden">
+    <div class="intro-content">
+      <div class="eyebrow">VALE CORPS PRESENTS</div>
+      <h1>THE LAST HUMAN</h1>
+      <p id="intro-text">I remember...</p>
+      <button id="begin-button">ENTER MEMORY</button>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="top-hud">
+      <div>
+        <div class="eyebrow">CHAPTER 01</div>
+        <div id="objective">FIND THE SURVIVOR</div>
+      </div>
+      <div class="health">
+        <span>CONDITION</span>
+        <div class="health-track">
+          <div id="health-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="message"></div>
+
+    <div id="mobile-controls">
+      <div id="joystick">
+        <div id="stick"></div>
+      </div>
+
+      <div class="right-controls">
+        <button id="run-button">RUN</button>
+        <button id="interact-button">INTERACT</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ending" class="screen hidden">
+    <div class="intro-content">
+      <div class="eyebrow">CHAPTER 01 COMPLETE</div>
+      <h1>NOT EVERYONE IS LOST.</h1>
+      <p>You came back for someone.</p>
+      <button onclick="location.reload()">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/game.js"></script>
 </body>
 </html>
