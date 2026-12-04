@@ -1,64 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#080b0d">
-  <title>THE LAST HUMAN</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE LAST HUMAN</title>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div id="game">
-    <div id="loading">
-      <div class="loading-title">THE LAST HUMAN</div>
-      <div class="loading-sub">RECONSTRUCTING MEMORY</div>
-      <div class="loading-line"><span></span></div>
-    </div>
+<div id="loading">THE LAST HUMAN<br><small>LOADING ASSETS...</small></div>
 
-    <div id="intro-caption"></div>
+<div id="hud">
+  <div id="objective">MISSION: FIND THE SURVIVOR</div>
+  <div id="health">HEALTH 100%</div>
+  <div id="mission">Find the survivor in the ruined city.</div>
+  <div id="joystick"><div id="stick"></div></div>
+  <button id="interact">INTERACT</button>
+  <div id="error"></div>
+</div>
 
-    <div id="hud" class="hidden">
-      <div class="top-left">
-        <div class="game-title">THE LAST HUMAN</div>
-        <div id="objective">FIND SURVIVORS</div>
-      </div>
-
-      <div id="status">HEALTH: 100%</div>
-
-      <div id="message"></div>
-
-      <div id="controls">
-        <div id="joystick">
-          <div id="stick"></div>
-        </div>
-        <button id="action">INTERACT</button>
-      </div>
-    </div>
-
-    <div id="start-screen" class="hidden">
-      <div class="start-content">
-        <div class="eyebrow">VALE CORPS PRESENTS</div>
-        <h1>THE LAST<br>HUMAN</h1>
-        <p>THE WORLD FORGOT US.</p>
-        <button id="start-button">ENTER THE WASTELAND</button>
-        <div class="small-note">HEADPHONES RECOMMENDED</div>
-      </div>
-    </div>
-
-    <div id="ending" class="hidden">
-      <h1>STILL HUMAN.</h1>
-      <p>THE STORY IS NOT OVER.</p>
-    </div>
-  </div>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-      }
-    }
-  </script>
-  <script type="module" src="./src/game.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./src/game.js"></script>
 </body>
 </html>
