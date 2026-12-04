@@ -1,534 +1,339 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>THE LAST HUMAN</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05080b;color:#dce5e8;font-family:Arial,sans-serif}
-canvas{display:block}
-#screen{position:fixed;inset:0;pointer-events:none;z-index:5}
-#intro{position:absolute;inset:0;background:radial-gradient(ellipse at center,#18252a 0%,#05080b 75%);display:flex;align-items:center;justify-content:center;pointer-events:auto;z-index:20}
-.introbox{width:min(560px,88vw);text-align:center}
-.kicker{font-size:11px;letter-spacing:6px;color:#8ca5aa}
-h1{font-size:clamp(38px,9vw,76px);letter-spacing:5px;margin:18px 0 4px;font-weight:800}
-.subtitle{letter-spacing:5px;color:#91a4a7;font-size:12px}
-.introline{height:1px;background:#52666b;margin:28px auto;width:75%}
-.introtext{color:#aab9bc;line-height:1.7;font-size:14px}
-button{border:1px solid #789197;background:#142126;color:#e5eff0;padding:14px 24px;letter-spacing:3px;font-weight:bold;cursor:pointer}
-button:active{background:#314b52}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101619;color:#e2ebec;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+#intro,#memory{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#080e11;z-index:20;pointer-events:auto}
+#intro{text-align:center;background:radial-gradient(ellipse,#293b40,#080e11 75%)}
+.introbox{width:min(560px,88vw)}
+.kicker{font-size:10px;letter-spacing:6px;color:#a4c0c2}
+h1{font-size:clamp(38px,9vw,76px);letter-spacing:4px;margin:20px 0 8px}
+.subtitle{font-size:11px;letter-spacing:5px;color:#a9bec0}
+.rule{height:1px;background:#637a7e;width:75%;margin:28px auto}
+.introtext{font-size:14px;line-height:1.8;color:#c0cdce}
+button{border:1px solid #91b0b3;background:#20383d;color:white;padding:15px 22px;letter-spacing:2px;font-weight:bold}
 #start{margin-top:28px;pointer-events:auto}
-#hud{position:absolute;inset:0;display:none}
-#topline{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#a7b7ba}
-#objective{position:absolute;top:58px;left:18px;max-width:260px;border-left:2px solid #8daeb2;padding:8px 12px;background:#071014b8;font-size:12px;line-height:1.5}
-#message{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(500px,85vw);text-align:center;font-size:14px;line-height:1.6;color:#e3eeee;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s}
-#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#dce8e8;box-shadow:0 0 8px #dce8e8;transform:translate(-50%,-50%)}
-#hint{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);background:#061014c9;border:1px solid #52666b;padding:10px 16px;font-size:11px;letter-spacing:2px;opacity:0;white-space:nowrap}
-#interact{position:absolute;right:22px;bottom:34px;width:76px;height:76px;border-radius:50%;padding:0;letter-spacing:0;display:none;pointer-events:auto;background:#142126dd}
-#mobiletip{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:2px;color:#71868a;white-space:nowrap}
-#stick{position:absolute;left:24px;bottom:30px;width:112px;height:112px;border:1px solid #70858a88;border-radius:50%;background:#0c171b88;pointer-events:auto;display:none}
-#nub{position:absolute;width:42px;height:42px;left:34px;top:34px;border-radius:50%;background:#9bb3b577;border:1px solid #b8cbcb}
-#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
-@media(pointer:coarse){#stick,#interact{display:block}}
+#memory{display:none;overflow:hidden;background:#05090b}
+#memoryBg{position:absolute;inset:0;background:linear-gradient(180deg,#101b20,#263238 55%,#080c0e);transition:background 1s}
+#memoryBg:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,transparent 20%,#000b 100%)}
+#memLight{position:absolute;width:65vw;height:65vw;max-width:500px;max-height:500px;border-radius:50%;background:#d0e1d7;opacity:.12;filter:blur(65px);left:50%;top:45%;transform:translate(-50%,-50%);transition:all 1s}
+#memHuman{position:absolute;left:50%;top:54%;width:65px;height:150px;transform:translate(-50%,-50%);opacity:.8;transition:all 1.2s}
+#memHuman:before{content:"";position:absolute;width:40px;height:40px;border-radius:50%;background:#080c0e;left:12px;top:0}
+#memHuman:after{content:"";position:absolute;width:65px;height:105px;top:43px;background:#080c0e;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+#memCreature{position:absolute;left:78%;top:50%;width:90px;height:180px;background:#050809;opacity:0;transform:translate(-50%,-50%) scale(1.4);clip-path:polygon(30% 0,70% 0,100% 35%,80% 100%,15% 100%,0 35%);transition:all .8s}
+#memText{position:absolute;left:8%;right:8%;bottom:13%;text-align:center;text-shadow:0 2px 12px black;z-index:2}
+#memTitle{font-size:10px;letter-spacing:4px;color:#b6cacc;margin-bottom:14px}
+#memLine{font-size:clamp(17px,4vw,25px);line-height:1.5;min-height:60px}
+#memContinue{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:3px;color:#84999b;z-index:3}
+#hud{display:none;position:absolute;inset:0}
+#topline{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#c4d3d4;text-shadow:0 1px 5px #000}
+#objective{position:absolute;top:52px;left:16px;padding:9px 12px;background:#071014b8;border-left:2px solid #a2c4c7;font-size:12px;line-height:1.6;max-width:260px}
+#message{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:85%;text-align:center;line-height:1.6;text-shadow:0 2px 10px black;opacity:0;transition:opacity .3s}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;transform:translate(-50%,-50%)}
+#hint{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);padding:9px 13px;background:#071014dc;border:1px solid #728b8e;font-size:10px;letter-spacing:1px;white-space:nowrap;opacity:0}
+#stick{position:absolute;left:20px;bottom:25px;width:116px;height:116px;border:1px solid #9aafb080;border-radius:50%;background:#17272b99;pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:37px;top:37px;width:40px;height:40px;border-radius:50%;background:#b2c8ca99;border:1px solid #d2e0e0}
+#interact{position:absolute;right:22px;bottom:42px;width:76px;height:76px;border-radius:50%;padding:0;pointer-events:auto;touch-action:manipulation;background:#20383ddd}
+#mobiletip{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:2px;color:#a4b8ba;white-space:nowrap}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+@media(pointer:fine){#stick,#interact,#mobiletip{display:none}}
 </style>
 </head>
 <body>
-<div id="screen">
-  <div id="intro">
-    <div class="introbox">
-      <div class="kicker">VALE CORPS PRESENTS</div>
-      <h1>THE LAST HUMAN</h1>
-      <div class="subtitle">A STORY OF WHAT REMAINS</div>
-      <div class="introline"></div>
-      <div class="introtext">
-        RESEARCH COMPLEX 09<br>
-        INCIDENT STATUS: UNKNOWN<br><br>
-        You remember the bite.<br>
-        You do not remember how you got here.
-      </div>
-      <button id="start">ENTER THE FACILITY</button>
-    </div>
-  </div>
-  <div id="hud">
-    <div id="topline"><span>RESEARCH COMPLEX 09</span><span id="clock">02:17 AM</span></div>
-    <div id="objective"><b>OBJECTIVE 01</b><br><span id="objtext">Find a way out of the recovery room.</span></div>
-    <div id="message"></div>
-    <div id="crosshair"></div>
-    <div id="hint"></div>
-    <button id="interact">USE</button>
-    <div id="stick"><div id="nub"></div></div>
-    <div id="mobiletip">MOVE • DRAG TO LOOK • USE TO INTERACT</div>
-  </div>
-  <div id="fade"></div>
+<div id="ui">
+<div id="intro"><div class="introbox">
+<div class="kicker">VALE CORPS PRESENTS</div>
+<h1>THE LAST HUMAN</h1>
+<div class="subtitle">A STORY OF WHAT REMAINS</div>
+<div class="rule"></div>
+<div class="introtext">You remember trying to save someone.<br>You remember the creature.<br>You remember the bite.<br><br>Then... nothing.</div>
+<button id="start">REPLAY THE MEMORY</button>
+</div></div>
+<div id="memory">
+<div id="memoryBg"></div><div id="memLight"></div><div id="memHuman"></div><div id="memCreature"></div>
+<div id="memText"><div id="memTitle">THE INCIDENT</div><div id="memLine"></div></div>
+<div id="memContinue">MEMORY FRAGMENT</div>
+</div>
+<div id="hud">
+<div id="topline"><span>RESEARCH COMPLEX 09</span><span>02:17 AM</span></div>
+<div id="objective"><b>OBJECTIVE 01</b><br><span id="objtext">Find a way out of the recovery room.</span></div>
+<div id="message"></div><div id="crosshair"></div><div id="hint"></div>
+<div id="stick"><div id="nub"></div></div>
+<button id="interact">USE</button>
+<div id="mobiletip">LEFT STICK: MOVE • DRAG: LOOK</div>
+</div>
+<div id="fade"></div>
 </div>
 
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
-
 <script type="module">
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const $ = id => document.getElementById(id);
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05090c);
-scene.fog = new THREE.FogExp2(0x080e12, 0.027);
+const $=id=>document.getElementById(id);
+const isMobile=matchMedia("(pointer:coarse)").matches;
 
-const camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.08, 180);
-camera.rotation.order = "YXZ";
-camera.position.set(0,1.7,25);
-
-const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:"high-performance",stencil:false});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.6));
+renderer.shadowMap.enabled=false;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.42;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0x9aabb2,0x11171b,1.0));
-const ambient = new THREE.AmbientLight(0x53636a,0.35);
-scene.add(ambient);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x182328);
+scene.fog=new THREE.Fog(0x182328,22,95);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,140);
+camera.rotation.order="YXZ";
+camera.position.set(0,1.68,25);
+scene.add(new THREE.HemisphereLight(0xc4e0e4,0x303b3d,1.8));
+scene.add(new THREE.AmbientLight(0xa1b7ba,.55));
 
-const mats = {
-  wall:new THREE.MeshStandardMaterial({color:0x39464a,roughness:.86,metalness:.22}),
-  floor:new THREE.MeshStandardMaterial({color:0x202a2d,roughness:.72,metalness:.35}),
-  ceiling:new THREE.MeshStandardMaterial({color:0x182226,roughness:.9}),
-  dark:new THREE.MeshStandardMaterial({color:0x080d10,roughness:.65,metalness:.4}),
-  metal:new THREE.MeshStandardMaterial({color:0x687579,roughness:.4,metalness:.75}),
-  glass:new THREE.MeshStandardMaterial({color:0x6b9da2,roughness:.15,metalness:.25,transparent:true,opacity:.24}),
-  red:new THREE.MeshStandardMaterial({color:0x7c1717,emissive:0x4b0808,emissiveIntensity:1.3}),
-  cyan:new THREE.MeshStandardMaterial({color:0x5aa5a8,emissive:0x246c70,emissiveIntensity:1.4}),
-  screen:new THREE.MeshStandardMaterial({color:0x10272a,emissive:0x17484b,emissiveIntensity:.9})
+const mat={
+ wall:new THREE.MeshStandardMaterial({color:0x59666a,roughness:.9}),
+ floor:new THREE.MeshStandardMaterial({color:0x303b3e,roughness:.8}),
+ ceiling:new THREE.MeshStandardMaterial({color:0x283438,roughness:.9}),
+ metal:new THREE.MeshStandardMaterial({color:0x89979a,roughness:.55,metalness:.55}),
+ dark:new THREE.MeshStandardMaterial({color:0x10191c,roughness:.7,metalness:.3}),
+ cyan:new THREE.MeshStandardMaterial({color:0x77c5c7,emissive:0x397e80,emissiveIntensity:1.5}),
+ red:new THREE.MeshStandardMaterial({color:0xa12c2c,emissive:0x701010,emissiveIntensity:1.1}),
+ screen:new THREE.MeshStandardMaterial({color:0x183638,emissive:0x245d60,emissiveIntensity:1.2}),
+ glass:new THREE.MeshStandardMaterial({color:0x83b6b9,transparent:true,opacity:.25,roughness:.2})
 };
 
-function box(w,h,d,mat,x,y,z,cast=true){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m;
-}
-function light(color,intensity,range,x,y,z){
-  const l=new THREE.PointLight(color,intensity,range,2);
-  l.position.set(x,y,z);scene.add(l);return l;
+function box(w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);scene.add(m);return m;
 }
 
-// Main recovery corridor
-box(8,.3,92,mats.floor,0,-.18,-19,false);
-box(8,.3,92,mats.ceiling,0,4,-19,false);
-box(.35,4,92,mats.wall,-4,1.8,-19);
-box(.35,4,92,mats.wall,4,1.8,-19);
+box(8,.3,92,mat.floor,0,-.18,-19);
+box(8,.3,92,mat.ceiling,0,4,-19);
+box(.35,4,92,mat.wall,-4,1.8,-19);
+box(.35,4,92,mat.wall,4,1.8,-19);
 
-// Wall reinforcement, ceiling pipes and floor channels
-for(let z=25;z>-65;z-=5){
-  box(.13,3.9,.22,mats.metal,-3.78,1.85,z);
-  box(.13,3.9,.22,mats.metal,3.78,1.85,z);
-  box(.08,.08,4,mats.metal,-2.9,.02,z);
-  box(.08,.08,4,mats.metal,2.9,.02,z);
+for(let z=24;z>-65;z-=6){
+ box(.13,3.9,.2,mat.metal,-3.78,1.85,z);
+ box(.13,3.9,.2,mat.metal,3.78,1.85,z);
+ box(.08,.08,4,mat.metal,-2.9,.02,z);
+ box(.08,.08,4,mat.metal,2.9,.02,z);
 }
-for(let z=24;z>-65;z-=9){
-  box(.12,.18,8,mats.metal,0,3.78,z);
-  box(.1,.1,8,mats.dark,-1.2,3.65,z);
-  box(.1,.1,8,mats.dark,1.2,3.65,z);
+for(const x of [-1.5,0,1.5])box(.12,.12,90,mat.metal,x,3.68,-19);
+for(let z=22;z>-65;z-=9){
+ box(1.5,.06,.35,mat.cyan,0,3.62,z);
+ box(.1,.1,8,mat.dark,-2.8,3.7,z);
 }
+function sideDoor(x,z){
+ box(.12,2.8,2.2,mat.dark,x,1.35,z);
+ box(.08,2.55,1.9,mat.metal,x*1.015,1.35,z);
+ box(.04,2.25,1.55,mat.dark,x*1.03,1.35,z);
+ box(.035,.08,.4,mat.cyan,x*1.045,1.4,z-.72);
+}
+sideDoor(-3.7,12);sideDoor(3.7,-9);sideDoor(-3.7,-31);sideDoor(3.7,-49);
 
-// Ceiling lights
-const fixtures=[];
-for(let z=22;z>-65;z-=8){
-  box(1.7,.12,.55,mats.dark,0,3.72,z,false);
-  const panel=box(1.35,.035,.32,mats.cyan,0,3.63,z,false);
-  const l=light(0x8ac5c6,1.5,13,0,3.35,z);
-  fixtures.push({panel,light:l,z});
-}
-
-// Side doors and observation windows
-function sideDoor(x,z,label){
-  box(.12,2.8,2.2,mats.dark,x,1.35,z);
-  box(.08,2.55,1.9,mats.metal,x*1.015,1.35,z);
-  box(.04,2.25,1.55,mats.dark,x*1.03,1.35,z);
-  box(.035,.08,.4,mats.cyan,x*1.045,1.4,z-0.72);
-}
-sideDoor(-3.7,12,"RECOVERY");
-sideDoor(3.7,-9,"LAB");
-sideDoor(-3.7,-31,"OBSERVATION");
-sideDoor(3.7,-49,"CONTAINMENT");
-
-// Wall panels and warning labels
 for(let z=18;z>-60;z-=12){
-  box(.025,.65,1.1,mats.screen,-3.79,2.25,z);
-  box(.025,.08,.5,mats.cyan,-3.76,2.7,z);
-  box(.025,.65,1.1,mats.dark,3.79,2.25,z-4);
-  box(.025,.08,.5,mats.red,3.76,2.7,z-4);
+ box(.025,.65,1.1,mat.screen,-3.79,2.25,z);
+ box(.025,.08,.5,mat.cyan,-3.76,2.7,z);
+ box(.025,.65,1.1,mat.dark,3.79,2.25,z-4);
+ box(.025,.08,.5,mat.red,3.76,2.7,z-4);
 }
-
-// Recovery room dressing at the start
-box(2.5,.2,4,mats.metal,-1.4,.55,19);
-box(2.35,.08,3.8,mats.dark,-1.4,.7,19);
-box(.5,.8,.5,mats.metal,-2.25,1.1,19);
-box(.5,.8,.5,mats.metal,-.55,1.1,19);
-box(1.8,.04,2.7,mats.glass,-1.4,1.15,19);
-box(.65,.5,.65,mats.metal,2.1,.25,17);
-box(.52,.06,.5,mats.screen,2.1,.54,17);
-
-// Blood-free incident clues: overturned equipment and warning lights
-const fallen=box(.28,.28,1.3,mats.metal,2.8,.25,5);
+box(2.5,.2,4,mat.metal,-1.4,.55,19);
+box(2.35,.08,3.8,mat.dark,-1.4,.7,19);
+box(.5,.8,.5,mat.metal,-2.25,1.1,19);
+box(.5,.8,.5,mat.metal,-.55,1.1,19);
+box(1.8,.04,2.7,mat.glass,-1.4,1.15,19);
+box(.65,.5,.65,mat.metal,2.1,.25,17);
+box(.52,.06,.5,mat.screen,2.1,.54,17);
+const fallen=box(.28,.28,1.3,mat.metal,2.8,.25,5);
 fallen.rotation.z=.7;
-box(.6,.08,.6,mats.dark,2.7,.1,4);
-const warning=light(0xff2424,2.2,9,3.7,2.8,1);
-const warningPanel=box(.06,.16,.42,mats.red,3.77,2.8,1);
+box(.6,.08,.6,mat.dark,2.7,.1,4);
+box(.06,.16,.42,mat.red,3.77,2.8,1);
+box(7,3.6,.55,mat.dark,0,1.8,-59);
+box(3.2,3.1,.2,mat.metal,0,1.65,-58.65);
+box(2.8,2.8,.12,mat.dark,0,1.65,-58.5);
+box(.12,2.4,.06,mat.red,-1.25,1.65,-58.4);
+box(.12,2.4,.06,mat.red,1.25,1.65,-58.4);
+box(1.2,.1,.12,mat.screen,0,3.2,-58.35);
 
-// Heavy sealed security door at corridor end
-box(7,3.6,.55,mats.dark,0,1.8,-59);
-box(3.2,3.1,.2,mats.metal,0,1.65,-58.65);
-box(2.8,2.8,.12,mats.dark,0,1.65,-58.5);
-box(.12,2.4,.06,mats.red,-1.25,1.65,-58.4);
-box(.12,2.4,.06,mats.red,1.25,1.65,-58.4);
-box(1.2,.1,.12,mats.screen,0,3.2,-58.35);
-light(0xff2828,1.1,8,0,3.2,-57.8);
-
-// Deep facility ambience
-for(let z=-10;z>-58;z-=16){
-  light(0x294c50,.6,7,-3,2.2,z);
-  light(0x402020,.45,6,3,2.2,z-6);
-}
-
-// Optional free CC0 reactor-room asset, loaded in a distant locked sector.
-const loader=new GLTFLoader();
-loader.load(
-  "https://tevy.dev/models/scifi-reactor-room/v2/lod1.glb",
-  gltf=>{
-    const model=gltf.scene;
-    model.position.set(0,-.1,-82);
-    model.scale.setScalar(1);
-    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-    scene.add(model);
-  },
-  undefined,
-  ()=>console.info("Optional reactor model unavailable; continuing with built environment.")
-);
- // ---------------- GAMEPLAY ----------------
-
-const player={
-  x:0,z:25,
-  yaw:0,pitch:0,
-  speed:4.2,
-  moving:false
-};
-
-const keys={};
-let started=false;
-let hasBadge=false;
-let doorUnlocked=false;
-let completed=false;
-let target=null;
-let messageTimer=null;
-let elapsed=0;
-
-const badge=box(.22,.035,.14,mats.metal,2.1,.61,17);
+const badge=box(.22,.035,.14,mat.metal,2.1,.61,17);
 badge.rotation.y=.4;
-badge.material=new THREE.MeshStandardMaterial({
-  color:0xb7a36a,metalness:.8,roughness:.3,
-  emissive:0x33240a,emissiveIntensity:.3
-});
+box(.12,.8,.5,mat.screen,1.65,1.4,-56.7);
+const terminalLight=box(.035,.09,.12,mat.red,1.57,1.65,-56.4);
 
-const doorConsole=box(.12,.8,.5,mats.screen,1.65,1.4,-56.7);
-const consoleLight=box(.035,.09,.12,mats.red,1.57,1.65,-56.4);
-const consoleGlow=light(0xff2424,.5,3,1.2,1.7,-56);
+const player={x:0,z:25,yaw:0,pitch:0,speed:4.8};
+const keys={};
+let started=false,hasBadge=false,doorUnlocked=false,completed=false,target=null,elapsed=0,messageTimer=null;
 
 const interactions=[
-  {
-    name:"IDENTIFICATION CARD",
-    description:"A damaged staff access card. The name has been scratched away.",
-    x:2.1,z:17,
-    action(){
-      if(hasBadge)return;
-      hasBadge=true;
-      badge.visible=false;
-      showMessage("ACCESS CARD ACQUIRED","The card still carries a faint trace of warmth.");
-      $("objtext").textContent="Reach the security door at the end of the corridor.";
-    }
-  },
-  {
-    name:"SECURITY TERMINAL",
-    description:"A security terminal. Its display is still running.",
-    x:1.65,z:-56.7,
-    action(){
-      if(!hasBadge){
-        showMessage("ACCESS DENIED","The terminal requires a staff identification card.");
-        return;
-      }
-      if(!doorUnlocked){
-        doorUnlocked=true;
-        consoleLight.material=mats.cyan;
-        consoleGlow.color.setHex(0x4affd1);
-        showMessage("SECURITY OVERRIDE ACCEPTED","A heavy mechanism begins moving somewhere beyond the door.");
-        $("objtext").textContent="Approach the security door.";
-        setTimeout(()=>{
-          showMessage("UNKNOWN VOICE","...Hello? Is somebody there? Please tell me you're human.");
-        },4800);
-      }else{
-        showMessage("TERMINAL LOG","LAST TRANSMISSION — 02:13 AM. \"Do not trust the medical scans. They are changing.\"");
-      }
-    }
-  },
-  {
-    name:"SECURITY DOOR",
-    description:"A sealed blast door. The mechanism has not fully disengaged.",
-    x:0,z:-58,
-    action(){
-      if(!hasBadge){
-        showMessage("LOCKED","The door requires staff clearance.");
-        return;
-      }
-      if(!doorUnlocked){
-        showMessage("POWER REQUIRED","The security terminal must be activated first.");
-        return;
-      }
-      if(!completed){
-        completed=true;
-        $("objtext").textContent="CHAPTER 01 COMPLETE — Someone is waiting beyond the door.";
-        showMessage("A VOICE FROM THE OTHER SIDE","\"Stay where you are. I can see you on the camera. Your eyes... are you feeling alright?\"");
-        $("fade").style.opacity="1";
-        setTimeout(()=>{
-          $("fade").style.opacity="0";
-          showMessage("END OF FIRST PLAYABLE MILESTONE","THE LAST HUMAN — THE AWAKENING");
-        },3500);
-      }else{
-        showMessage("THE LAST HUMAN","There is someone on the other side.");
-      }
-    }
-  }
+{name:"IDENTIFICATION CARD",x:2.1,z:17,action(){
+ if(hasBadge)return;
+ hasBadge=true;badge.visible=false;
+ showMessage("ACCESS CARD ACQUIRED","The name has been scratched away.");
+ $("objtext").textContent="Reach the security door at the end of the corridor.";
+}},
+{name:"SECURITY TERMINAL",x:1.65,z:-56.7,action(){
+ if(!hasBadge){showMessage("ACCESS DENIED","A staff identification card is required.");return;}
+ if(!doorUnlocked){
+  doorUnlocked=true;terminalLight.material=mat.cyan;
+  showMessage("SECURITY OVERRIDE","A mechanism begins moving beyond the door.");
+  $("objtext").textContent="Approach the security door.";
+  setTimeout(()=>showMessage("UNKNOWN VOICE","Hello? Is somebody there? Please tell me you're human."),4200);
+ }else showMessage("TERMINAL LOG","LAST TRANSMISSION: Do not trust the medical scans. They are changing.");
+}},
+{name:"SECURITY DOOR",x:0,z:-58,action(){
+ if(!hasBadge){showMessage("LOCKED","Staff clearance required.");return;}
+ if(!doorUnlocked){showMessage("POWER REQUIRED","Activate the security terminal first.");return;}
+ if(!completed){
+  completed=true;
+  $("objtext").textContent="CHAPTER 01 COMPLETE — Someone is waiting beyond the door.";
+  showMessage("A VOICE FROM THE OTHER SIDE","Stay where you are. I can see you on the camera. Your eyes... are you feeling alright?");
+ }else showMessage("THE LAST HUMAN","There is someone on the other side.");
+}}
 ];
 
 function showMessage(title,body){
-  const el=$("message");
-  el.innerHTML="<b style='letter-spacing:3px;font-size:11px;color:#a8c7c9'>"+title+"</b><br><br>"+body;
-  el.style.opacity="1";
-  clearTimeout(messageTimer);
-  messageTimer=setTimeout(()=>el.style.opacity="0",5200);
+ const el=$("message");
+ el.innerHTML="<b style='letter-spacing:3px;color:#c4e5e7;font-size:11px'>"+title+"</b><br><br>"+body;
+ el.style.opacity="1";clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>el.style.opacity="0",5000);
 }
-
-function distance(a,b){
-  return Math.hypot(a.x-b.x,a.z-b.z);
-}
-
-function updateTarget(){
-  target=null;
-  let best=3.1;
-  for(const item of interactions){
-    const d=distance(player,item);
-    if(d<best){
-      best=d;
-      target=item;
-    }
-  }
-  if(target){
-    $("hint").textContent="TAP USE  •  "+target.name;
-    $("hint").style.opacity="1";
-  }else{
-    $("hint").style.opacity="0";
-  }
-}
-
-function interact(){
-  if(!started||!target)return;
-  target.action();
-}
-
-$("interact").addEventListener("click",interact);
+function interact(){if(started&&target)target.action();}
+$("interact").addEventListener("pointerdown",e=>{e.preventDefault();interact();});
 window.addEventListener("keydown",e=>{
-  keys[e.code]=true;
-  if(e.code==="KeyE"||e.code==="Enter")interact();
+ keys[e.code]=true;
+ if(e.code==="KeyE"||e.code==="Enter")interact();
 });
 window.addEventListener("keyup",e=>keys[e.code]=false);
 
-// Desktop mouse look and mobile drag look
-let looking=false;
-let lastX=0,lastY=0;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
-  if(!started)return;
-  if(e.pointerType==="mouse"){
-    renderer.domElement.requestPointerLock?.();
-  }else{
-    looking=true;
-    lastX=e.clientX;
-    lastY=e.clientY;
-    renderer.domElement.setPointerCapture(e.pointerId);
-  }
-});
-
-renderer.domElement.addEventListener("pointermove",e=>{
-  if(!started)return;
-  if(document.pointerLockElement===renderer.domElement){
-    player.yaw-=e.movementX*.0022;
-    player.pitch-=e.movementY*.0022;
-  }else if(looking&&e.pointerType!=="mouse"){
-    const dx=e.clientX-lastX;
-    const dy=e.clientY-lastY;
-    player.yaw-=dx*.004;
-    player.pitch-=dy*.004;
-    lastX=e.clientX;
-    lastY=e.clientY;
-  }
-});
-
-renderer.domElement.addEventListener("pointerup",()=>looking=false);
-renderer.domElement.addEventListener("pointercancel",()=>looking=false);
-
-// Mobile movement joystick
-const stick=$("stick");
-const nub=$("nub");
-let stickActive=false;
-let stickX=0,stickY=0;
-
+const stick=$("stick"),nub=$("nub");
+let stickActive=false,stickX=0,stickY=0;
 function setStick(e){
-  const r=stick.getBoundingClientRect();
-  const cx=r.left+r.width/2;
-  const cy=r.top+r.height/2;
-  let dx=(e.clientX-cx)/43;
-  let dy=(e.clientY-cy)/43;
-  const len=Math.hypot(dx,dy);
-  if(len>1){dx/=len;dy/=len;}
-  stickX=dx;
-  stickY=dy;
-  nub.style.transform=`translate(${dx*34}px,${dy*34}px)`;
+ const r=stick.getBoundingClientRect();
+ let dx=(e.clientX-(r.left+r.width/2))/43;
+ let dy=(e.clientY-(r.top+r.height/2))/43;
+ const len=Math.hypot(dx,dy);
+ if(len>1){dx/=len;dy/=len;}
+ stickX=dx;stickY=dy;
+ nub.style.transform=`translate(${dx*34}px,${dy*34}px)`;
 }
-
 stick.addEventListener("pointerdown",e=>{
-  stickActive=true;
-  stick.setPointerCapture(e.pointerId);
-  setStick(e);
+ e.preventDefault();stickActive=true;stick.setPointerCapture(e.pointerId);setStick(e);
 });
-stick.addEventListener("pointermove",e=>{
-  if(stickActive)setStick(e);
-});
-function releaseStick(){
-  stickActive=false;
-  stickX=0;stickY=0;
-  nub.style.transform="translate(0,0)";
-}
+stick.addEventListener("pointermove",e=>{if(stickActive)setStick(e);});
+function releaseStick(){stickActive=false;stickX=0;stickY=0;nub.style.transform="translate(0,0)";}
 stick.addEventListener("pointerup",releaseStick);
 stick.addEventListener("pointercancel",releaseStick);
 
-// Movement boundaries
-function movePlayer(dx,dz){
-  const nx=player.x+dx;
-  const nz=player.z+dz;
-
-  // Keep the player inside the main corridor.
-  if(nx>-3.25&&nx<3.25)player.x=nx;
-  if(nz<29&&nz>-57.1)player.z=nz;
-
-  // Keep the security door inaccessible until the story opens it.
-  if(!doorUnlocked&&player.z<-56.1)player.z=-56.1;
-  if(doorUnlocked&&player.z<-58.5)player.z=-58.5;
-}
-
-function updatePlayer(dt){
-  let forward=0,side=0;
-  if(keys.KeyW||keys.ArrowUp)forward+=1;
-  if(keys.KeyS||keys.ArrowDown)forward-=1;
-  if(keys.KeyA||keys.ArrowLeft)side-=1;
-  if(keys.KeyD||keys.ArrowRight)side+=1;
-
-  forward+=-stickY;
-  side+=stickX;
-
-  const length=Math.hypot(forward,side);
-  if(length>1){forward/=length;side/=length;}
-
-  const moving=length>.08;
-  player.moving=moving;
-
-  const speed=player.speed*(keys.ShiftLeft?1.35:1);
-  const sin=Math.sin(player.yaw);
-  const cos=Math.cos(player.yaw);
-
-  const dx=(side*cos-forward*sin)*speed*dt;
-  const dz=(side*sin+forward*cos)*speed*dt;
-
-  movePlayer(dx,dz);
-
-  camera.position.set(
-    player.x,
-    1.68+(moving?Math.sin(elapsed*10)*.025:0),
-    player.z
-  );
-
-  player.pitch=THREE.MathUtils.clamp(player.pitch,-1.15,1.15);
-  camera.rotation.set(player.pitch,player.yaw,0,"YXZ");
-}
-
-// Flickering emergency lights
-function updateEnvironment(){
-  const flicker=.9+Math.random()*.1;
-  warning.intensity=1.3+Math.random()*1.2;
-  warningPanel.material.emissiveIntensity=flicker*1.5;
-
-  for(const f of fixtures){
-    const disturbance=Math.random()>.997?.08:1;
-    f.light.intensity=1.25*disturbance;
-    f.panel.material.emissiveIntensity=.9*disturbance;
-  }
-}
-
-// Start sequence
-$("start").addEventListener("click",()=>{
-  if(started)return;
-  started=true;
-  $("intro").style.display="none";
-  $("hud").style.display="block";
-
-  showMessage(
-    "02:17 AM — RECOVERY ROOM",
-    "Your head is pounding. The last thing you remember is a hand reaching for you... and teeth."
-  );
-
-  setTimeout(()=>{
-    showMessage(
-      "UNKNOWN SYSTEM",
-      "Emergency power active. Staff evacuation incomplete. Please proceed to the nearest security checkpoint."
-    );
-  },6500);
+let lookPointer=null,lastX=0,lastY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(!started)return;
+ if(e.pointerType==="mouse")renderer.domElement.requestPointerLock?.();
+ else{lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}
 });
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(!started)return;
+ if(document.pointerLockElement===renderer.domElement){
+  player.yaw-=e.movementX*.002;player.pitch-=e.movementY*.002;
+ }else if(e.pointerId===lookPointer){
+  player.yaw-=(e.clientX-lastX)*.003;
+  player.pitch-=(e.clientY-lastY)*.003;
+  lastX=e.clientX;lastY=e.clientY;
+ }
+});
+function stopLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
+renderer.domElement.addEventListener("pointerup",stopLook);
+renderer.domElement.addEventListener("pointercancel",stopLook);
 
-// Main loop
+function movePlayer(dx,dz){
+ const nx=player.x+dx,nz=player.z+dz;
+ if(nx>-3.25&&nx<3.25)player.x=nx;
+ if(nz<29&&nz>-57.1)player.z=nz;
+ if(!doorUnlocked&&player.z<-56.1)player.z=-56.1;
+ if(doorUnlocked&&player.z<-58.5)player.z=-58.5;
+}
+function updatePlayer(dt){
+ let forward=0,side=0;
+ if(keys.KeyW||keys.ArrowUp)forward++;
+ if(keys.KeyS||keys.ArrowDown)forward--;
+ if(keys.KeyA||keys.ArrowLeft)side--;
+ if(keys.KeyD||keys.ArrowRight)side++;
+ forward-=stickY;side+=stickX;
+ const len=Math.hypot(forward,side);
+ if(len>1){forward/=len;side/=len;}
+ const sin=Math.sin(player.yaw),cos=Math.cos(player.yaw);
+ const speed=player.speed*(keys.ShiftLeft?1.3:1);
+ movePlayer((side*cos-forward*sin)*speed*dt,(side*sin+forward*cos)*speed*dt);
+ camera.position.set(player.x,1.68+(len>.1?Math.sin(elapsed*9)*.018:0),player.z);
+ player.pitch=THREE.MathUtils.clamp(player.pitch,-1.1,1.1);
+ camera.rotation.set(player.pitch,player.yaw,0,"YXZ");
+}
+function updateTarget(){
+ target=null;let best=3.1;
+ for(const item of interactions){
+  const d=Math.hypot(player.x-item.x,player.z-item.z);
+  if(d<best){best=d;target=item;}
+ }
+ $("hint").style.opacity=target?"1":"0";
+ if(target)$("hint").textContent="USE • "+target.name;
+}
+
+const memoryScenes=[
+{title:"THE INCIDENT",line:"The alarms were already screaming.",bg:"linear-gradient(180deg,#18252a,#070b0d)",human:0,creature:0},
+{title:"A HUMAN VOICE",line:"Someone was trapped. They were calling for help.",bg:"linear-gradient(180deg,#28383b,#101719)",human:-10,creature:0},
+{title:"YOU RAN TOWARDS THEM",line:"You reached out. You were going to get them out.",bg:"linear-gradient(180deg,#3c4847,#11191b)",human:-80,creature:0},
+{title:"SOMETHING MOVED",line:"A shape emerged from the darkness behind you.",bg:"linear-gradient(180deg,#202a2d,#050809)",human:-90,creature:45},
+{title:"THE BITE",line:"You turned too late. Something caught you. Pain. A scream.",bg:"linear-gradient(180deg,#160d10,#030405)",human:-100,creature:0,shake:true},
+{title:"BLACKOUT",line:"You tried to stay awake. You couldn't.",bg:"linear-gradient(180deg,#050607,#000)",human:-100,creature:0}
+];
+
+async function playMemory(){
+ $("intro").style.display="none";$("memory").style.display="flex";
+ const bg=$("memoryBg"),human=$("memHuman"),creature=$("memCreature");
+ for(const s of memoryScenes){
+  $("memTitle").textContent=s.title;
+  $("memLine").textContent=s.line;
+  bg.style.background=s.bg;
+  human.style.left=`${50+s.human/4}%`;
+  creature.style.left=`${50+s.creature/2}%`;
+  creature.style.opacity=s.creature?"0.9":"0";
+  $("memLight").style.opacity=s.title==="THE BITE"?".02":".12";
+  if(s.shake)$("memory").animate([{transform:"translate(0,0)"},{transform:"translate(-7px,3px)"},{transform:"translate(6px,-4px)"},{transform:"translate(0,0)"}],{duration:550});
+  await new Promise(r=>setTimeout(r,2300));
+ }
+ $("fade").style.opacity="1";
+ await new Promise(r=>setTimeout(r,1500));
+ $("memory").style.display="none";$("hud").style.display="block";
+ camera.position.set(0,1.68,25);
+ player.x=0;player.z=25;player.yaw=0;player.pitch=0;
+ started=true;$("fade").style.opacity="0";
+ showMessage("02:17 AM — RECOVERY ROOM","Your head is pounding. You remember the bite. You do not remember how you got here.");
+ setTimeout(()=>showMessage("UNKNOWN SYSTEM","Emergency power active. Staff evacuation incomplete. Proceed to the nearest security checkpoint."),6500);
+}
+$("start").addEventListener("click",playMemory);
+
 const clock=new THREE.Clock();
-let envTimer=0;
-
 function animate(){
-  requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.04);
-  elapsed+=dt;
-
-  if(started){
-    updatePlayer(dt);
-    updateTarget();
-    envTimer+=dt;
-    if(envTimer>.12){
-      updateEnvironment();
-      envTimer=0;
-    }
-  }
-
-  renderer.render(scene,camera);
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+ if(started){updatePlayer(dt);updateTarget();}
+ renderer.render(scene,camera);
 }
 animate();
 
-// Resize
 window.addEventListener("resize",()=>{
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.6));
 });
 </script>
 </body>
