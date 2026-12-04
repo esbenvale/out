@@ -1,43 +1,56 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFLoader } from
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 
 const loader = new GLTFLoader();
 
-export async function loadModel(path, scale = 1) {
-  const gltf = await loader.loadAsync(path);
-  const model = gltf.scene;
+export function loadModel(path, targetHeight = 1.9) {
+  return new Promise((resolve, reject) => {
+    loader.load(
+      path,
+      (gltf) => {
+        const model = gltf.scene;
 
-  model.scale.setScalar(scale);
+        model.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
 
-  model.traverse(object => {
-    if (object.isMesh) {
-      object.castShadow = true;
-      object.receiveShadow = true;
-    }
+            if (child.material) {
+              child.material.side = THREE.FrontSide;
+            }
+          }
+        });
+
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+
+        const height = Math.max(size.y, 0.001);
+        const scale = targetHeight / height;
+
+        model.scale.multiplyScalar(scale);
+
+        const scaledBox = new THREE.Box3().setFromObject(model);
+        model.position.y -= scaledBox.min.y;
+
+        resolve(model);
+      },
+      undefined,
+      (error) => {
+        reject(new Error(`Could not load ${path}: ${error.message || error}`));
+      }
+    );
   });
-
-  const mixer = new THREE.AnimationMixer(model);
-  const clips = {};
-
-  for (const clip of gltf.animations) {
-    clips[clip.name.toLowerCase()] = mixer.clipAction(clip);
-  }
-
-  return { model, mixer, clips };
 }
 
-export function playAnimation(entity, searchTerms, fallback = 0) {
-  const keys = Object.keys(entity.clips);
-  const match = keys.find(key =>
-    searchTerms.some(term => key.includes(term))
-  );
+export function makeActor(model, position, rotation = Math.PI) {
+  const actor = new THREE.Group();
 
-  const action = match
-    ? entity.clips[match]
-    : Object.values(entity.clips)[fallback];
+  model.position.set(0, 0, 0);
+  actor.add(model);
+  actor.position.copy(position);
+  actor.rotation.y = rotation;
 
-  if (!action) return;
-
-  Object.values(entity.clips).forEach(clip => clip.fadeOut(0.2));
-  action.reset().fadeIn(0.2).play();
+  return actor;
 }
